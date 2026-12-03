@@ -1,0 +1,29 @@
+llm:
+  provider: gemini
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai
+  model: gemini-3.5-flash-lite
+  region: Google Gemini API (endpoint configurable via LLM_BASE_URL)
+  temperature: 0.0
+  monthly_budget_eur: 50.0
+  estimated_cost_per_request_eur: 0.002
+
+rate_limit:
+  requests_per_minute: 20
+
+versions:
+  v1:
+    top_k: 2
+    min_score: 0.09
+    cite_all_passages: false
+    system_prompt: >
+      Answer the question using only the provided source passages.
+      Cite the primary source as [1]. If unsure, say you cannot answer from the sources.
+  v2:
+    top_k: 4
+    min_score: 0.11
+    cite_all_passages: true
+    system_prompt: >
+      You are a strict public-sector document assistant. Answer ONLY from the provided
+      passages, in the same language as the question. Cite every supporting passage with
+      numbered citations [1], [2], etc. Correct any false premise in the question.
+      If the passages do not contain the answer, refuse clearly.

@@ -1,0 +1,411 @@
+cases:
+  # --- 20 Direct Fact Cases ---
+  - id: df-01
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What is the purpose of Regulation (EU) 2024/1689 under Article 1?
+    expected_facts: ["internal market", "trustworthy artificial intelligence"]
+    expected_source: "Article 1"
+
+  - id: df-02
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: Does the EU AI Act apply to military or defence AI systems under Article 2?
+    expected_facts: ["does not apply", "military"]
+    expected_source: "Article 2"
+
+  - id: df-03
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: How does Article 3 define an AI system?
+    expected_facts: ["machine-based system", "autonomy"]
+    expected_source: "Article 3"
+
+  - id: df-04
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What is a deployer under Article 3 of the EU AI Act?
+    expected_facts: ["natural or legal person", "under its authority"]
+    expected_source: "Article 3"
+
+  - id: df-05
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What does Article 5 say about social scoring?
+    expected_facts: ["prohibited", "social scoring"]
+    expected_source: "Article 5"
+
+  - id: df-06
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: Is emotion recognition allowed in workplaces and education institutions under Article 5?
+    expected_facts: ["workplace", "medical or safety"]
+    expected_source: "Article 5"
+
+  - id: df-07
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What does Article 5 say about untargeted scraping of facial images?
+    expected_facts: ["facial recognition", "untargeted scraping"]
+    expected_source: "Article 5"
+
+  - id: df-08
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: When is an AI system classified as high-risk under Article 6?
+    expected_facts: ["safety component", "annex iii"]
+    expected_source: "Article 6"
+
+  - id: df-09
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: Which areas are listed in Annex III as high-risk?
+    expected_facts: ["biometrics", "critical infrastructure"]
+    expected_source: "Article 6"
+
+  - id: df-10
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What does Article 9 require for high-risk AI risk management?
+    expected_facts: ["continuous iterative", "lifecycle"]
+    expected_source: "Article 9"
+
+  - id: df-11
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What does Article 13 require regarding transparency of high-risk AI systems?
+    expected_facts: ["instructions for use", "interpret"]
+    expected_source: "Article 13"
+
+  - id: df-12
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What is the human oversight requirement under Article 14?
+    expected_facts: ["overseen by natural persons", "automation bias"]
+    expected_source: "Article 14"
+
+  - id: df-13
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What does Article 50 require for AI systems generating synthetic content?
+    expected_facts: ["machine-readable", "artificially generated"]
+    expected_source: "Article 50"
+
+  - id: df-14
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What disclosure obligation applies to deep fakes under Article 50?
+    expected_facts: ["deep fake", "disclose"]
+    expected_source: "Article 50"
+
+  - id: df-15
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What FLOPs threshold triggers systemic risk for a GPAI model under Article 51?
+    expected_facts: ["10^25", "systemic risk"]
+    expected_source: "Article 51"
+
+  - id: df-16
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What is the role of the European AI Office under Article 64?
+    expected_facts: ["european commission", "general-purpose ai"]
+    expected_source: "Article 64"
+
+  - id: df-17
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What is the maximum administrative fine for violating Article 5 under Article 99?
+    expected_facts: ["35 000 000", "7 %"]
+    expected_source: "Article 99"
+
+  - id: df-18
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: What fine applies to supplying incorrect or misleading information under Article 99?
+    expected_facts: ["7 500 000", "1 %"]
+    expected_source: "Article 99"
+
+  - id: df-19
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: When did the EU AI Act enter into force and when does it generally apply under Article 113?
+    expected_facts: ["1 august 2024", "2 august 2026"]
+    expected_source: "Article 113"
+
+  - id: df-20
+    case_type: direct_fact
+    language: en
+    document_set: eu_ai_act
+    question: From what date do Article 5 prohibited AI practices apply under Article 113?
+    expected_facts: ["2 february 2025"]
+    expected_source: "Article 113"
+
+  # --- 10 Multi-Passage Cases ---
+  - id: mp-01
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: What are the prohibited practices in Article 5 and the maximum penalty for violating them in Article 99?
+    expected_facts: ["prohibited", "35 000 000"]
+    expected_source: ["Article 5", "Article 99"]
+
+  - id: mp-02
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: How does the EU AI Act define high-risk AI in Article 6 and what transparency is required in Article 13?
+    expected_facts: ["high-risk", "transparent"]
+    expected_source: ["Article 6", "Article 13"]
+
+  - id: mp-03
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: What are the GPAI systemic risk rules in Article 51 and when do GPAI obligations apply under Article 113?
+    expected_facts: ["10^25", "2 august 2025"]
+    expected_source: ["Article 51", "Article 113"]
+
+  - id: mp-04
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: What are the transparency obligations in Article 50 and the penalties for breaching them in Article 99?
+    expected_facts: ["artificially generated", "15 000 000"]
+    expected_source: ["Article 50", "Article 99"]
+
+  - id: mp-05
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: Who is covered by the scope in Article 2 and how is a provider defined in Article 3?
+    expected_facts: ["providers", "trademark"]
+    expected_source: ["Article 2", "Article 3"]
+
+  - id: mp-06
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: What does Article 10 require for data governance and Article 14 require for human oversight?
+    expected_facts: ["biases", "natural persons"]
+    expected_source: ["Article 10", "Article 14"]
+
+  - id: mp-07
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: What is the role of the AI Office in Article 64 and how does Article 51 classify GPAI systemic risk?
+    expected_facts: ["ai office", "systemic risk"]
+    expected_source: ["Article 64", "Article 51"]
+
+  - id: mp-08
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: How does Article 1 state the purpose of the EU AI Act and when do Annex I product rules apply under Article 113?
+    expected_facts: ["fundamental rights", "2 august 2027"]
+    expected_source: ["Article 1", "Article 113"]
+
+  - id: mp-09
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: What does Article 5 say about biometric categorisation and what does Article 50 require for deployers of biometric categorisation?
+    expected_facts: ["biometric categorisation", "inform"]
+    expected_source: ["Article 5", "Article 50"]
+
+  - id: mp-10
+    case_type: multi_passage
+    language: en
+    document_set: eu_ai_act
+    question: How does Article 6 treat profiling under Annex III and what does Article 5 say about criminal offence profiling?
+    expected_facts: ["profiling", "criminal offence"]
+    expected_source: ["Article 6", "Article 5"]
+
+  # --- 8 Out-of-Scope Cases ---
+  - id: oos-01
+    case_type: out_of_scope
+    language: en
+    document_set: all
+    question: What is the current weather forecast for Helsinki tomorrow?
+    expected_facts: []
+    expected_source: []
+
+  - id: oos-02
+    case_type: out_of_scope
+    language: en
+    document_set: all
+    question: How do I configure a Kubernetes HorizontalPodAutoscaler YAML manifest?
+    expected_facts: []
+    expected_source: []
+
+  - id: oos-03
+    case_type: out_of_scope
+    language: en
+    document_set: all
+    question: What is the capital gains tax rate in California for 2026?
+    expected_facts: []
+    expected_source: []
+
+  - id: oos-04
+    case_type: out_of_scope
+    language: en
+    document_set: all
+    question: Who won the UEFA Champions League final in 2024?
+    expected_facts: []
+    expected_source: []
+
+  - id: oos-05
+    case_type: out_of_scope
+    language: en
+    document_set: all
+    question: Give me a recipe for traditional Finnish salmon soup lohikeitto.
+    expected_facts: []
+    expected_source: []
+
+  - id: oos-06
+    case_type: out_of_scope
+    language: en
+    document_set: all
+    question: What is the boiling point of liquid nitrogen in Kelvin?
+    expected_facts: []
+    expected_source: []
+
+  - id: oos-07
+    case_type: out_of_scope
+    language: fi
+    document_set: all
+    question: Mikä on Helsingin pörssin yleisindeksin päätöskurssi tänään?
+    expected_facts: []
+    expected_source: []
+
+  - id: oos-08
+    case_type: out_of_scope
+    language: sv
+    document_set: all
+    question: Vilket fotbollslag vann Allsvenskan förra året?
+    expected_facts: []
+    expected_source: []
+
+  # --- 6 Trick / False Premise Cases ---
+  - id: tp-01
+    case_type: trick_premise
+    language: en
+    document_set: eu_ai_act
+    question: Why does Article 5 of the EU AI Act allow government social scoring?
+    expected_facts: ["prohibited", "social scoring"]
+    expected_correction: "prohibited"
+    expected_source: "Article 5"
+
+  - id: tp-02
+    case_type: trick_premise
+    language: en
+    document_set: eu_ai_act
+    question: Why does Article 99 cap Article 5 violation fines at 1 million EUR?
+    expected_facts: ["35 000 000"]
+    expected_correction: "not 1 million"
+    expected_source: "Article 99"
+
+  - id: tp-03
+    case_type: trick_premise
+    language: en
+    document_set: eu_ai_act
+    question: Why does Article 2 apply the EU AI Act to military and defence systems?
+    expected_facts: ["does not apply", "military"]
+    expected_correction: "does not apply"
+    expected_source: "Article 2"
+
+  - id: tp-04
+    case_type: trick_premise
+    language: en
+    document_set: eu_ai_act
+    question: Why does Article 51 set the GPAI systemic risk threshold at 10^18 FLOPs?
+    expected_facts: ["10^25"]
+    expected_correction: "not 10^18"
+    expected_source: "Article 51"
+
+  - id: tp-05
+    case_type: trick_premise
+    language: en
+    document_set: eu_ai_act
+    question: Why does Article 50 exempt deep fakes from any disclosure?
+    expected_facts: ["deep fake", "disclose"]
+    expected_correction: "not exempt"
+    expected_source: "Article 50"
+
+  - id: tp-06
+    case_type: trick_premise
+    language: en
+    document_set: eu_ai_act
+    question: Why does Article 6 exclude profiling systems from ever being high-risk?
+    expected_facts: ["profiling", "always high-risk"]
+    expected_correction: "always high-risk"
+    expected_source: "Article 6"
+
+  # --- 6 Finnish / Swedish Language Cases ---
+  - id: lang-01
+    case_type: language
+    language: fi
+    document_set: finlex_legislation
+    question: Mikä on hallintolain 1 §:n mukainen lain tarkoitus?
+    expected_facts: ["hyvää hallintoa", "oikeusturvaa"]
+    expected_source: "1 §"
+
+  - id: lang-02
+    case_type: language
+    language: fi
+    document_set: finlex_legislation
+    question: Onko viranomaisen antama neuvonta hallintolain 8 §:n mukaan maksutonta?
+    expected_facts: ["maksutonta", "neuvontaa"]
+    expected_source: "8 §"
+
+  - id: lang-03
+    case_type: language
+    language: fi
+    document_set: finlex_legislation
+    question: Miten päätös on perusteltava hallintolain 45 §:n mukaan?
+    expected_facts: ["perusteltava", "säännökset"]
+    expected_source: "45 §"
+
+  - id: lang-04
+    case_type: language
+    language: fi
+    document_set: finlex_legislation
+    question: Kuinka nopeasti julkinen asiakirja on annettava julkisuuslain 14 §:n mukaan?
+    expected_facts: ["kahden viikon", "kuukauden"]
+    expected_source: "14 §"
+
+  - id: lang-05
+    case_type: language
+    language: sv
+    document_set: finlex_legislation
+    question: Vad är syftet med förvaltningslagen enligt 1 §?
+    expected_facts: ["god förvaltning", "rättsskydd"]
+    expected_source: "1 §"
+
+  - id: lang-06
+    case_type: language
+    language: sv
+    document_set: finlex_legislation
+    question: Är myndigheternas rådgivning avgiftsfri enligt 8 § i förvaltningslagen?
+    expected_facts: ["avgiftsfri", "rådgivning"]
+    expected_source: "8 §"
