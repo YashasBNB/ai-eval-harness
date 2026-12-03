@@ -11,7 +11,6 @@ from assistant.llm import detect_language
 def _judge_with_llm(prompt: str, llm_cfg: dict) -> bool | None:
     """Optional LLM-as-judge (temperature=0) when LLM_API_KEY is configured."""
     api_key = os.getenv("LLM_API_KEY", "").strip()
-    if not api_key or os.getenv("LLM_MODE", "").strip().lower() == "mock":
     if not api_key or not llm_cfg.get("base_url") or os.getenv("LLM_MODE", "").strip().lower() == "mock":
         return None
     url = llm_cfg["base_url"].rstrip("/") + "/chat/completions"

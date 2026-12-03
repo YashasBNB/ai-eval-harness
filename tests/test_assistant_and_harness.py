@@ -22,7 +22,6 @@ def test_health_and_documents():
     assert client.get("/runs/v2-rc1").status_code == 404
 
 
-def test_ask_direct_fact_and_refusal():
 def test_ask_direct_fact_and_refusal(monkeypatch):
     monkeypatch.setenv("LLM_MODE", "mock")
     client = TestClient(app)
@@ -53,8 +52,6 @@ def test_core_suite_has_50_cases_and_v2_passes_gate(tmp_path, monkeypatch):
 
     r1 = run_suite("core", "v1")
     r2 = run_suite("core", "v2")
-    min_rate = 85.0 if os.getenv("LLM_API_KEY") else 80.0
-    assert r2["pass_rate"] >= min_rate
     assert r2["pass_rate"] >= 85.0
     assert r2["pass_rate"] > r1["pass_rate"]
     cmp = compare_versions("v1", "v2")
