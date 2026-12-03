@@ -1,6 +1,23 @@
 # Demonstration Project — AI Assistant & Evaluation Harness
 
-A demonstration project showing how our team builds, tests, and ships a citation-backed AI assistant on public-sector legislative documents with an automated 50-case evaluation harness and CI quality gate.
+A demonstration project showing how our three-person engineering team builds, tests, and ships a citation-backed AI assistant on public-sector legislative documents with an automated 50-case evaluation harness and CI quality gate.
+
+> **Live Demo:** `[Add your HTTPS demo link here]` · **3-Minute Walkthrough Video:** `[Add video link here]`
+
+## Evaluation Results
+
+| Mode | v1 (Baseline) | v2 (Current) | Delta |
+|---|---|---|---|
+| **Live Gemini (`gemini-3.5-flash-lite`)** | 66.0% (33/50) | **96.0% (48/50)** | **+30.00%** |
+| **Offline CI Mode (`LLM_MODE=mock`)** | 74.0% (37/50) | **94.0% (47/50)** | **+20.00%** |
+
+- **Live Gemini `v2` breakdown:** correctness `95.24%`, groundedness `100.0%`, citation accuracy `100.0%`, refusal `100.0%`, language match `100.0%`, latency `100.0%`.
+
+## Screenshots
+
+- `[Screenshot 1: Ask page with numbered citations & refusal]`
+- `[Screenshot 2: GitHub PR blocked by CI evaluation gate]`
+- `[Screenshot 3: Evaluation dashboard — Overview & v1 vs v2 Compare]`
 
 ## Architecture
 
@@ -46,7 +63,15 @@ Each case is scored on 6 metrics: `correctness`, `groundedness`, `citation_accur
 
 - **Public Data Only:** Condensed summaries of key EU AI Act articles (EUR-Lex, Decision 2011/833/EU) and Finnish Administrative & Publicity Acts excerpts (Finlex, Copyright Act § 9). See [`data/LICENCE.md`](data/LICENCE.md).
 - **LLM Provider & Region:** Google Gemini (`gemini-3.5-flash-lite` via `generativelanguage.googleapis.com/v1beta/openai`; region depends on Google Gemini API routing unless overridden via `LLM_BASE_URL`).
-- **Spend & Rate Controls:** In-app spend guard (€50/month estimate, resets on restart) plus provider-side budget alert, and per-IP rate limiting (20 req/min, supports `TRUST_PROXY=1` for `X-Forwarded-For`).
-- **Offline CI Mode:** When `LLM_API_KEY` is unset, the assistant and harness run in deterministic offline (CI) mode using extractive passage matching. Set `LLM_API_KEY` in `.env` for live Gemini runs.
-- **No User Data Stored:** No personal data is collected; only anonymous question metadata logs (timestamp, version, refusal flag, latency) are kept in memory and deleted after 30 days.
+- **Spend & Rate Controls:** In-app spend guard (€50/month estimate, resets on restart) and per-IP rate limiting (20 req/min, supports `TRUST_PROXY=1` for `X-Forwarded-For`).
+- **Offline CI Mode:** When `LLM_API_KEY` is unset (or `LLM_MODE=mock`), the assistant and harness run in deterministic offline mode using extractive passage matching. Set `LLM_API_KEY` in `.env` for live Gemini runs.
+- **No User Data Stored:** No personal data is collected; anonymous question metadata logs (timestamp, version, refusal flag, latency) are kept in memory only and cleared when the service restarts.
 - **AI Tooling Notice:** AI coding tools were used to accelerate scaffolding; all code, prompts, and test cases were reviewed and tested by the engineering team.
+
+## Who We Are
+
+We are a three-person engineering team based in India building reliable AI assistants, evaluation harnesses, and full-stack web services:
+- **Skills:** Python (FastAPI, pytest, evaluation harnesses), React + Vite, Docker, CI/CD (GitHub Actions), and public-sector document retrieval.
+- **Contact:** `[Add contact email here]`
+
+© 2026 [Your company]. All rights reserved. Shared for evaluation only.

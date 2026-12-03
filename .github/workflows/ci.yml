@@ -35,13 +35,16 @@ jobs:
       - name: Unit tests
         run: pytest
       - name: Run evaluation harness (v1 baseline & v2 gate)
+        if: success() || failure()
         env:
           LLM_MODE: mock
         run: |
           harness run --suite core --version v1 --threshold 0
-          harness run --suite core --version v2 --threshold 80 --baseline v1 | tee eval_summary.txt
-          harness run --suite core --version v2 --threshold 85 --baseline v1 | tee eval_summary.txt
+          set +e
+          harness run --suite core --version v2 --threshold 85 --baseline v1 2>&1 | tee eval_summary.txt
+          gate=${PIPESTATUS[0]}
           harness compare v1 v2 >> eval_summary.txt
+          exit $gate
       - name: Post PR summary comment
         if: github.event_name == 'pull_request' && always()
         uses: actions/github-script@v7
