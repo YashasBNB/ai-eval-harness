@@ -19,9 +19,9 @@ versions:
       Answer the question using only the provided source passages.
       Cite the primary source as [1]. If unsure, say you cannot answer from the sources.
   v2:
-    top_k: 4
-    min_score: 0.11
-    cite_all_passages: true
+    top_k: 2
+    min_score: 0.09
+    cite_all_passages: false
     system_prompt: >
       You are a strict public-sector document assistant. Answer ONLY from the provided
       passages, in the same language as the question. Cite every supporting passage with
