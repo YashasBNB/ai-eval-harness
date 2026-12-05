@@ -2,7 +2,7 @@
 
 A working example of how our three-person engineering team builds, tests and ships AI features: an assistant that answers questions about public-sector legislation only from official sources, with citations, plus a 50-case evaluation harness that automatically blocks any change that makes the assistant worse.
 
-> ▶️ 3-minute walkthrough video: https://youtu.be/YOUR-VIDEO-ID · 📧 Contact: your.email@example.com · Happy to show it live on a call.
+> ▶️ 3-minute walkthrough video: https://youtu.be/YOUR-VIDEO-ID · 📧 Contact: yashasnaidu3@gmail.com · Happy to show it live on a call.
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
@@ -83,7 +83,7 @@ A three-person engineering team in India, working remotely with European teams (
 
 We work as a subcontractor on fixed-scope packages: features, maintenance tickets, test automation, data pipelines and AI evaluation. We usually start with a short paid pilot.
 
-📧 your.email@example.com · LinkedIn: [link]
+📧 yashasnaidu3@gmail.com · [LinkedIn](https://www.linkedin.com/in/yashas-balaji-74644137a/) · [GitHub](https://github.com/YashasBNB)
 
 ---
 
