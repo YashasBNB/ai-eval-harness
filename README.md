@@ -26,6 +26,10 @@ Live `v2` by metric: correctness 95%, groundedness 100%, citation accuracy 100%,
 |---|---|
 | ![Blocked PR](docs/screenshots/02-blocked-pr.png) | ![Compare](docs/screenshots/03-v1-vs-v2-scores.png) |
 
+| Evaluation overview (v2) | 50-case test breakdown |
+|---|---|
+| ![Overview](docs/screenshots/04-overview.png) | ![Cases](docs/screenshots/05-cases.png) |
+
 ## How it works
 
 ```mermaid
