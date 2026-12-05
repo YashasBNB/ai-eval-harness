@@ -17,7 +17,6 @@ const EXAMPLES = [
 
 export default function App() {
   const [tab, setTab] = useState("Ask");
-  const [health, setHealth] = useState(null);
   const [docs, setDocs] = useState([]);
   const [runs, setRuns] = useState([]);
   const [overviewVer, setOverviewVer] = useState("v2");
@@ -37,11 +36,6 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    fetch(`${API_BASE}/health`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setHealth)
-      .catch(() => {});
-
     fetch(`${API_BASE}/documents`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => setDocs(d.document_sets || []))
@@ -125,11 +119,6 @@ export default function App() {
           <div>
             <div className="eyebrow">Demonstration project</div>
             <h1 className="title">AI Assistant &amp; Evaluation Harness</h1>
-          </div>
-          <div className="header-meta">
-            {health
-              ? `${health.llm_provider} · ${health.passages_loaded} passages · public data only`
-              : "Connecting…"}
           </div>
         </div>
         <div className="container">
