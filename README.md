@@ -1,46 +1,61 @@
-# Demonstration Project — AI Assistant & Evaluation Harness
+# AI Eval Harness — citation-backed AI assistant with a CI quality gate
 
-A demonstration project showing how our three-person engineering team builds, tests, and ships a citation-backed AI assistant on public-sector legislative documents with an automated 50-case evaluation harness and CI quality gate.
+A working example of how our three-person engineering team builds, tests and ships AI features: an assistant that answers questions about public-sector legislation only from official sources, with citations, plus a 50-case evaluation harness that automatically blocks any change that makes the assistant worse.
 
-> **Live Demo:** `[Add your HTTPS demo link here]` · **3-Minute Walkthrough Video:** `[Add video link here]`
+> ▶️ 3-minute walkthrough video: https://youtu.be/YOUR-VIDEO-ID · 📧 Contact: your.email@example.com · Happy to show it live on a call.
 
-## Evaluation Results
+![Dashboard](docs/screenshots/01-dashboard.png)
 
-| Mode | v1 (Baseline) | v2 (Current) | Delta |
+## What this shows
+
+- **AI features that can be trusted.** Answers come only from the source documents, with numbered citations. The assistant corrects false premises and refuses out-of-scope questions.
+- **Quality you can measure.** 50 test cases × 6 metrics. Every version gets a score, not just a claim.
+- **Regressions blocked automatically.** A GitHub Actions gate fails any pull request that drops the score below 85% (see [screenshot](docs/screenshots/02-blocked-pr.png)).
+- **Production basics.** FastAPI, React, Docker Compose, tests, linting, dependency and secret scanning, rate limiting, spend guard, GDPR-friendly logging.
+
+## Results
+
+| Mode | v1 (baseline) | v2 (current) | Change |
 |---|---|---|---|
-| **Live Gemini (`gemini-3.5-flash-lite`)** | 66.0% (33/50) | **96.0% (48/50)** | **+30.00%** |
-| **Offline CI Mode (`LLM_MODE=mock`)** | 74.0% (37/50) | **94.0% (47/50)** | **+20.00%** |
+| Live Google Gemini (`gemini-3.5-flash-lite`) | 66% (33/50) | **96% (48/50)** | **+30 pts** |
+| Offline CI mode (deterministic) | 74% (37/50) | **94% (47/50)** | **+20 pts** |
 
-- **Live Gemini `v2` breakdown:** correctness `95.24%`, groundedness `100.0%`, citation accuracy `100.0%`, refusal `100.0%`, language match `100.0%`, latency `100.0%`.
+Live `v2` by metric: correctness 95%, groundedness 100%, citation accuracy 100%, refusal 100%, language match 100%, latency 100%. Live results were recorded on 29 Nov 2026.
 
-## Screenshots
+| Blocked pull request | v1 vs v2 comparison |
+|---|---|
+| ![Blocked PR](docs/screenshots/02-blocked-pr.png) | ![Compare](docs/screenshots/03-v1-vs-v2-scores.png) |
 
-- `[Screenshot 1: Ask page with numbered citations & refusal]`
-- `[Screenshot 2: GitHub PR blocked by CI evaluation gate]`
-- `[Screenshot 3: Evaluation dashboard — Overview & v1 vs v2 Compare]`
-
-## Architecture
+## How it works
 
 ```mermaid
 flowchart LR
   User["Browser (React + Vite)"] -->|HTTP| API["Assistant & Results API (FastAPI)"]
-  API -->|TF-IDF Retrieval| Docs["Public Data Sets (data/)"]
-  API -->|Optional OpenAI-compatible API| LLM["Hosted LLM (Google Gemini)"]
-  API -->|Reads JSON| Runs["Evaluation Runs (runs/)"]
-  Harness["Eval Harness (Python CLI)"] -->|Calls /ask| API
+  API -->|TF-IDF retrieval| Docs["Public legislation (data/)"]
+  API -->|OpenAI-compatible API| LLM["Google Gemini"]
+  API -->|Reads JSON| Runs["Evaluation runs (runs/)"]
+  Harness["Eval harness (Python CLI)"] -->|Calls /ask| API
   Harness -->|Writes JSON| Runs
-  CI["GitHub Actions"] -->|Lint, pytest, secret scan, harness gate| Harness
+  CI["GitHub Actions"] -->|Lint, tests, secret scan, quality gate| Harness
 ```
 
-## Run Locally in One Command
+**Test suite** (`harness/suites/core/cases.yaml`, 50 cases):
+- 20 direct facts
+- 10 multi-passage
+- 8 out-of-scope questions (must refuse)
+- 6 trick / false-premise questions
+- 6 in Finnish and Swedish
 
-With Docker Compose:
+**Metrics:** correctness, groundedness, citation accuracy, refusal, language match and latency (≤ 8 s). Rule-based checks run first. An optional LLM-as-judge (temperature 0) acts as a fallback. CI fails if `v2` drops below 85%, or more than 3 points below the baseline.
+
+## Run it
+
 ```bash
-docker compose up --build
+docker compose up --build   # UI: http://localhost:5173 · API: http://localhost:8000/health
 ```
-Then open `http://localhost:5173` (or `http://localhost:8000/health` for the API).
 
-Or run the evaluation harness locally with `uv`:
+Harness only (no API key needed, runs in offline mode):
+
 ```bash
 uv run --extra dev pytest
 uv run harness run --suite core --version v1 --threshold 0
@@ -48,30 +63,28 @@ uv run harness run --suite core --version v2 --threshold 85 --baseline v1
 uv run harness compare v1 v2
 ```
 
-## How the Evaluation Harness Works
+## Data, privacy and cost controls
 
-The core suite (`harness/suites/core/cases.yaml`) contains **50 YAML test cases**:
-- **20** direct fact cases
-- **10** multi-passage cases
-- **8** out-of-scope cases (must be refused)
-- **6** trick / false-premise cases
-- **6** Finnish & Swedish language cases
+- **Public data only.** Summaries of EU AI Act articles (EUR-Lex) and Finnish administrative and publicity acts (Finlex). See [data/LICENCE.md](data/LICENCE.md).
+- **No personal data stored.** Only anonymous request metadata (time, version, refusal flag, latency) is kept, in memory, and cleared on restart.
+- **Cost and abuse controls.** A spend guard (€50/month estimate) and per-IP rate limiting (20 requests/min).
+- **Offline mode.** Without `LLM_API_KEY`, everything runs deterministically. This is how CI runs.
+- **AI tooling.** AI coding tools were used to speed up scaffolding. All code, prompts and test cases were reviewed and tested by the team.
 
-Each case is scored on 6 metrics: `correctness`, `groundedness`, `citation_accuracy`, `refusal`, `language_match`, and `latency` (<= 8s). Rule checks run first; an optional LLM-as-judge (`temperature=0`) acts as fallback when `LLM_API_KEY` is set. CI blocks any pull request that drops `v2` below **85%** or lowers the pass rate by more than **3 points** vs baseline.
+## Who we are
 
-## Data Sources, Licences & Privacy
+A three-person engineering team in India, working remotely with European teams (IST overlaps the CET working day by 4–5 hours).
 
-- **Public Data Only:** Condensed summaries of key EU AI Act articles (EUR-Lex, Decision 2011/833/EU) and Finnish Administrative & Publicity Acts excerpts (Finlex, Copyright Act § 9). See [`data/LICENCE.md`](data/LICENCE.md).
-- **LLM Provider & Region:** Google Gemini (`gemini-3.5-flash-lite` via `generativelanguage.googleapis.com/v1beta/openai`; region depends on Google Gemini API routing unless overridden via `LLM_BASE_URL`).
-- **Spend & Rate Controls:** In-app spend guard (€50/month estimate, resets on restart) and per-IP rate limiting (20 req/min, supports `TRUST_PROXY=1` for `X-Forwarded-For`).
-- **Offline CI Mode:** When `LLM_API_KEY` is unset (or `LLM_MODE=mock`), the assistant and harness run in deterministic offline mode using extractive passage matching. Set `LLM_API_KEY` in `.env` for live Gemini runs.
-- **No User Data Stored:** No personal data is collected; anonymous question metadata logs (timestamp, version, refusal flag, latency) are kept in memory only and cleared when the service restarts.
-- **AI Tooling Notice:** AI coding tools were used to accelerate scaffolding; all code, prompts, and test cases were reviewed and tested by the engineering team.
+- **Backend:** Python (FastAPI), Node.js/Express, REST APIs and integrations
+- **Frontend and mobile:** React, Flutter
+- **Data:** MySQL, MongoDB, data pipelines and dashboards
+- **AI/ML:** LLM features, retrieval, evaluation harnesses
+- **Quality and ops:** test automation, CI/CD, Docker, cloud deployment
 
-## Who We Are
+We work as a subcontractor on fixed-scope packages: features, maintenance tickets, test automation, data pipelines and AI evaluation. We usually start with a short paid pilot.
 
-We are a three-person engineering team based in India building reliable AI assistants, evaluation harnesses, and full-stack web services:
-- **Skills:** Python (FastAPI, pytest, evaluation harnesses), React + Vite, Docker, CI/CD (GitHub Actions), and public-sector document retrieval.
-- **Contact:** `[Add contact email here]`
+📧 your.email@example.com · LinkedIn: [link]
 
-© 2026 [Your company]. All rights reserved. Shared for evaluation only.
+---
+
+© 2026 Yashas Naidu and team. All rights reserved. Shared for evaluation only; no licence to reuse is granted.
