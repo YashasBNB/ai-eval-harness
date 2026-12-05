@@ -117,7 +117,6 @@ export default function App() {
       <header className="header">
         <div className="container header-inner">
           <div>
-            <div className="eyebrow">Demonstration project</div>
             <h1 className="title">AI Assistant &amp; Evaluation Harness</h1>
           </div>
         </div>
