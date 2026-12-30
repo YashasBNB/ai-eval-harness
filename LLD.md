@@ -12,11 +12,12 @@
 | `assistant/config.py` | Loads `config.yaml` and environment overrides |
 | `assistant/store.py` | Chunking, tokenising, TF-IDF search |
 | `assistant/llm.py` | Language detection, spend tracking, live and offline answers |
+| `assistant/db.py` | SQLite schema, saving and reading runs |
 | `harness/cli.py` | `run` and `compare` commands, gate logic |
 | `harness/runner.py` | Runs a suite, saves results, compares runs |
 | `harness/scorers.py` | The six metrics and the optional LLM judge |
 | `harness/suites/core/cases.yaml` | The 50 test cases |
-| `dashboard/web/src/App.jsx` | Dashboard interface |
+| `dashboard/web/src/` | Dashboard: `App.jsx`, `components/`, `hooks/` and `api.js` |
 | `tests/` | Unit and integration tests |
 
 ## 2. API
@@ -26,8 +27,8 @@
 | `GET /health` | Status, passage count and provider | None |
 | `GET /documents` | Document sets and chunk counts | None |
 | `POST /ask` | Answer a question | 400, 422, 429, 502 |
-| `GET /runs` | Summary of each saved run | None |
-| `GET /runs/{version}` | Full run with every case | 400, 404 |
+| `GET /runs` | Summary of the latest run of each version | None |
+| `GET /runs/{version}` | Latest run of a version with every case | 400, 404 |
 
 ### `POST /ask` request
 
@@ -65,7 +66,7 @@ The values above are examples.
 | 400 | Unknown assistant version |
 | 422 | Request body fails validation |
 | 429 | Rate limit exceeded, or spend cap reached |
-| 502 | The LLM request failed |
+| 502 | The LLM request failed, or its structured output was invalid |
 
 ## 3. Retrieval (`assistant/store.py`)
 
@@ -91,20 +92,33 @@ score(q, p) = dot(q, p) / (norm(q) * norm(p))
 2. If there are no hits, or the best score is below `min_score`, return a refusal in that language.
 3. If there is no `LLM_API_KEY`, or `LLM_MODE=mock`, build an offline answer.
 4. Otherwise check the spend cap, then call the model at temperature 0.
-5. Mark the reply as a refusal if it contains a known refusal phrase, and drop its citations.
+5. For `v3`, validate the JSON reply (see below). For `v1` and `v2`, mark the reply as a refusal if it contains a known refusal phrase, and drop its citations.
 
 **Live call.** The timeout is 25 seconds. A 429 or 503 response is retried up to two times, after waits of 1.5 and 3 seconds.
 
-**Offline answer.** For each selected passage, the three sentences that share the most words with the question are kept in their original order. For questions starting with "Why does", "Why do" or "Why is", v2 also flags premise terms that are missing from the sources.
+**Offline answer.** For each selected passage, the three sentences that share the most words with the question are kept in their original order. For questions starting with "Why does", "Why do" or "Why is", v2 also flags premise terms that are missing from the sources. `v3` behaves the same as `v2` offline.
+
+### Structured output (`v3`)
+
+The request includes a `response_format` built from the `StructuredAnswer` Pydantic model:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `answer` | string | Answer text with `[n]` markers |
+| `refused` | boolean | True if the passages do not contain the answer |
+| `cited_passages` | list of integers | Passages that support the answer |
+
+`parse_structured_answer()` checks the reply against the same model. It returns only the passages that were cited. A reply that is not valid JSON, misses a field, cites no passage or cites an unknown passage raises `ValueError`, which the API returns as a 502.
 
 ### Version settings
 
-| Setting | `v1` | `v2` | Effect |
-|---|---|---|---|
-| `top_k` | 2 | 4 | Passages retrieved |
-| `min_score` | 0.09 | 0.11 | Refusal cut-off |
-| `cite_all_passages` | false | true | Use only the top passage, or all retrieved passages |
-| System prompt | Basic | Strict | v2 adds same-language answers, full citations, premise correction and clear refusal |
+| Setting | `v1` | `v2` | `v3` | Effect |
+|---|---|---|---|---|
+| `top_k` | 2 | 4 | 4 | Passages retrieved |
+| `min_score` | 0.09 | 0.11 | 0.11 | Refusal cut-off |
+| `cite_all_passages` | false | true | true | Use only the top passage, or all retrieved passages |
+| `structured_output` | Off | Off | On | Ask for schema-checked JSON |
+| System prompt | Basic | Strict | Strict, JSON | v2 adds same-language answers, full citations, premise correction and clear refusal |
 
 ## 5. Rate limiting and spend
 
@@ -153,15 +167,63 @@ fail if pass_rate < threshold
 fail if baseline_pass_rate - pass_rate > 3.0
 ```
 
-If the baseline file is missing, the baseline check is skipped.
+If the baseline has no saved run, the baseline check is skipped.
 
-### Run file
+### Database (`runs/eval.db`)
 
-`runs/<version>.json` holds `version`, `suite`, `timestamp`, `total_cases`, `passed_cases`, `pass_rate`, `metrics` and `cases`. A new run of the same version overwrites the old file.
+```mermaid
+erDiagram
+  runs ||--o{ run_metrics : has
+  runs ||--o{ case_results : has
+  runs {
+    integer id PK
+    text version
+    text suite
+    text timestamp
+    integer total_cases
+    integer passed_cases
+    real pass_rate
+  }
+  run_metrics {
+    integer run_id PK
+    text name PK
+    real value
+  }
+  case_results {
+    integer run_id PK
+    text case_id PK
+    text case_type
+    integer passed
+    text detail
+  }
+```
+
+- `save_run()` writes all three tables in one transaction, so a failed save leaves nothing behind.
+- Each run adds a new row, so history is kept. The API, `compare` and the baseline check read the newest run of a version, using the index on `(version, id)`.
+- `detail` holds the full case result as JSON, because it is always read as a whole.
+- `run_id` is a foreign key to `runs`, and all values are passed as query parameters.
 
 ## 7. Dashboard
 
-`App.jsx` is a single React component that keeps its state in `useState` hooks. It calls `/documents` and `/runs` on load, `/runs/{version}` for run details and `/ask` when a question is submitted. Its tabs are Ask, Overview, Cases and Compare. The Cases tab can be filtered by type, status and search text.
+`App.jsx` holds the active tab and the case filters, and passes data down as props:
+
+```text
+App
+├── Header
+├── AskTab
+│   ├── QuestionForm → ExampleList
+│   ├── AnswerCard → StatusBadge
+│   └── SourceList → SourceItem
+├── OverviewTab → KpiCard
+├── CasesTab → CaseFilters, CaseRow → StatusBadge
+├── CompareTab → MetricRow
+└── Footer
+```
+
+- `useAsk` holds the form values, answer, loading flag and error. It loads `/documents` on mount and calls `/ask` on submit.
+- `useRuns` loads `/runs` on mount, then `/runs/{version}` for run details.
+- Both hooks are used in `App`, so answers and filters are kept when the user changes tab.
+- `api.js` is the only file that calls `fetch`.
 
 In development, Vite forwards `/api` to the API. In Docker, nginx does this.
 
@@ -184,7 +246,10 @@ In development, Vite forwards `/api` to the API. In Docker, nginx does this.
 
 ## 10. Tests
 
-Eight tests cover the health, documents and run endpoints, a direct answer and a refusal, each of the six scorers, the 50-case count, and `v2` beating `v1` while passing the gate.
+- **API and harness:** health, documents, a missing run, a direct answer, a refusal, the 50-case count, and `v2` beating `v1` while passing the gate.
+- **Scorers:** each of the six metrics.
+- **Database:** an empty store, reading the latest run, and rolling back a failed save.
+- **Structured output:** valid, refused and invalid replies from a fake LLM server, and `v2` still using plain text.
 
 ## 11. Known limits
 

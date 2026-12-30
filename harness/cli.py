@@ -1,11 +1,9 @@
 """CLI entrypoint for the evaluation harness."""
 
 import argparse
-import json
 import sys
-from pathlib import Path
 
-from assistant.config import get_runs_dir
+from assistant.db import get_latest_run
 from harness.runner import compare_versions, run_suite
 
 
@@ -37,9 +35,8 @@ def main() -> int:
             return 1
 
         if args.baseline:
-            base_path = Path(get_runs_dir()) / f"{args.baseline}.json"
-            if base_path.exists():
-                base = json.loads(base_path.read_text(encoding="utf-8"))
+            base = get_latest_run(args.baseline)
+            if base is not None:
                 drop = base["pass_rate"] - result["pass_rate"]
                 if drop > 3.0:
                     print(f"FAIL: pass rate dropped {drop:.2f} points vs {args.baseline} (max 3.0)", file=sys.stderr)

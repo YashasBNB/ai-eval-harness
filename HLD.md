@@ -25,7 +25,7 @@ flowchart LR
   API -->|"offline mode"| Off["Extractive answer builder"]
   CLI["Harness CLI"] -->|"POST /ask"| API
   CLI --> Score["Scorers"]
-  Score --> Runs["runs/*.json"]
+  Score --> Runs[("SQLite: runs/eval.db")]
   API -->|"reads"| Runs
   CI["GitHub Actions"] --> CLI
 ```
@@ -38,6 +38,7 @@ flowchart LR
 | Assistant API | Python 3.12, FastAPI | Validation, rate limiting, retrieval, answer generation, serving run results |
 | Document store | Plain Python | Splits markdown into passages and ranks them with TF-IDF and cosine similarity |
 | LLM client | httpx | Calls Gemini, tracks estimated spend, falls back to offline mode |
+| Run database | SQLite | Stores every run with its metrics and case results |
 | Harness | Python CLI | Runs the suite, scores the answers, saves and compares runs |
 | CI pipeline | GitHub Actions | Secret scan, lint, dependency scan, unit tests, quality gate |
 
@@ -72,7 +73,7 @@ sequenceDiagram
 1. The CLI loads the suite from `harness/suites/core`.
 2. Each question goes to `/ask`, either in process or against a running API.
 3. Six scorers check each answer. A case passes only if all its metrics pass.
-4. The result is saved to `runs/<version>.json`.
+4. The run, its metrics and its cases are saved to SQLite in one transaction.
 5. The CLI exits with an error if the pass rate is below the threshold, or more than 3 points below the baseline.
 
 ### 4.3 Gating a pull request
@@ -85,10 +86,10 @@ CI runs `v1` as the baseline and then `v2` with an 85% threshold. The scores are
 |---|---|---|
 | Source documents | `data/` | Summaries of EU AI Act articles and Finnish acts |
 | Test cases | `harness/suites/core/cases.yaml` | 50 cases with expected facts and sources |
-| Run results | `runs/` | JSON files, generated and not committed |
+| Run results | `runs/eval.db` | SQLite database, generated and not committed |
 | Settings | `config.yaml` and environment variables | Model, limits and version settings |
 
-There is no database. The document set is small enough to index in memory at startup, and run results are plain files.
+The document set is small enough to index in memory at startup. Run results go in a database because they are related records that build up over time.
 
 ## 6. Key design decisions
 
@@ -98,7 +99,8 @@ There is no database. The document set is small enough to index in memory at sta
 | Offline mode in CI | Free, repeatable, needs no API key | Does not measure the live model |
 | Versions defined in `config.yaml` | Two versions can be compared on the same code | Changes outside the config are not versioned this way |
 | Rules first, LLM judge second | Cheap and explainable scoring | Rules can be strict about wording |
-| Results stored as JSON files | Simple to read and compare | Only the latest run per version is kept |
+| SQLite for run results | Keeps run history, needs no extra service, saves are all-or-nothing | One writer at a time, and one machine |
+| Structured output added as `v3` | The refusal flag and citations come from checked fields, not text matching, and `v2` stays comparable | Needs a model that supports JSON schema output |
 | OpenAI-compatible API format | The provider can be changed through settings | Limited to features common to such APIs |
 
 ## 7. Deployment

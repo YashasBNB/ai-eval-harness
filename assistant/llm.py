@@ -5,6 +5,7 @@ import re
 import time
 
 import httpx
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from assistant.store import Passage
 
@@ -26,6 +27,43 @@ def detect_language(text: str) -> str:
     if words & SV_MARKERS or "å" in text.lower():
         return "sv"
     return "en"
+
+
+class StructuredAnswer(BaseModel):
+    """The JSON object the model must return when structured output is on."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str = Field(min_length=1, description="Answer text with [n] citation markers")
+    refused: bool = Field(description="True if the passages do not contain the answer")
+    cited_passages: list[int] = Field(description="Numbers of the passages that support the answer")
+
+
+STRUCTURED_RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "structured_answer",
+        "strict": True,
+        "schema": StructuredAnswer.model_json_schema(),
+    },
+}
+
+
+def parse_structured_answer(content: str, citations: list[dict]) -> tuple[str, bool, list[dict]]:
+    """Validate the model's JSON and keep only the passages it cited.
+
+    Raises ValueError if the JSON does not match the schema or cites unknown passages.
+    """
+    try:
+        parsed = StructuredAnswer.model_validate_json(content)
+    except ValidationError as exc:
+        raise ValueError("Model reply does not match the answer schema") from exc
+    if parsed.refused:
+        return parsed.answer, True, []
+    cited = set(parsed.cited_passages)
+    if not cited or not cited <= {c["index"] for c in citations}:
+        raise ValueError("Model cited no passage or an unknown passage")
+    return parsed.answer, False, [c for c in citations if c["index"] in cited]
 
 
 class SpendTracker:
@@ -147,6 +185,9 @@ def generate_answer(
         "temperature": float(llm_cfg.get("temperature", 0.0)),
         "messages": messages,
     }
+    structured = bool(version_cfg.get("structured_output", False))
+    if structured:
+        payload["response_format"] = STRUCTURED_RESPONSE_FORMAT
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
     with httpx.Client(timeout=25.0) as client:
@@ -159,6 +200,9 @@ def generate_answer(
             break
         spend_tracker.record()
         content = resp.json()["choices"][0]["message"]["content"].strip()
+
+    if structured:
+        return parse_structured_answer(content, citations)
 
     refused = any(
         phrase in content.lower()

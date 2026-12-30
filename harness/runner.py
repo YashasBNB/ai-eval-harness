@@ -1,6 +1,5 @@
 """Evaluation runner and version comparison logic."""
 
-import json
 import os
 import time
 from datetime import UTC, datetime
@@ -11,7 +10,8 @@ import yaml
 from fastapi.testclient import TestClient
 
 from assistant.app import app
-from assistant.config import get_runs_dir, load_config
+from assistant.config import load_config
+from assistant.db import get_latest_run, save_run
 from harness.scorers import score_case
 
 SUITES_DIR = Path(__file__).resolve().parent / "suites"
@@ -88,22 +88,15 @@ def run_suite(suite_name: str, version: str, api_url: str | None = None) -> dict
         "cases": results,
     }
 
-    runs_dir = get_runs_dir()
-    runs_dir.mkdir(parents=True, exist_ok=True)
-    out_path = runs_dir / f"{version}.json"
-    out_path.write_text(json.dumps(run_doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    save_run(run_doc)
     return run_doc
 
 
 def compare_versions(v1: str, v2: str) -> dict:
-    runs_dir = get_runs_dir()
-    p1 = runs_dir / f"{v1}.json"
-    p2 = runs_dir / f"{v2}.json"
-    if not p1.exists() or not p2.exists():
-        raise FileNotFoundError(f"Both runs must exist in {runs_dir}: {v1}.json, {v2}.json")
-
-    r1 = json.loads(p1.read_text(encoding="utf-8"))
-    r2 = json.loads(p2.read_text(encoding="utf-8"))
+    r1 = get_latest_run(v1)
+    r2 = get_latest_run(v2)
+    if r1 is None or r2 is None:
+        raise LookupError(f"Both versions need a saved run: {v1}, {v2}")
 
     diffs = {
         "pass_rate_delta": round(r2["pass_rate"] - r1["pass_rate"], 2),

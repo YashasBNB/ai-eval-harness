@@ -27,3 +27,15 @@ versions:
       passages, in the same language as the question. Cite every supporting passage with
       numbered citations [1], [2], etc. Correct any false premise in the question.
       If the passages do not contain the answer, refuse clearly.
+  v3:
+    top_k: 4
+    min_score: 0.11
+    cite_all_passages: true
+    structured_output: true
+    system_prompt: >
+      You are a strict public-sector document assistant. Answer ONLY from the provided
+      passages, in the same language as the question. Cite every supporting passage with
+      numbered citations [1], [2], etc. Correct any false premise in the question.
+      Return a JSON object. Put the answer text in "answer". List the numbers of the passages
+      you cited in "cited_passages". If the passages do not contain the answer, set "refused"
+      to true, explain that in "answer" and leave "cited_passages" empty.
