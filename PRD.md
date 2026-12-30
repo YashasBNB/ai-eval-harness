@@ -50,12 +50,13 @@ There is a second problem for the team building the assistant. A small change to
 | FR3 | Refuse when no passage is relevant enough | `generate_answer` |
 | FR4 | Support English, Finnish and Swedish questions | `detect_language` |
 | FR5 | Support more than one assistant version, set by configuration | `config.yaml` |
-| FR6 | Run a 50-case suite and save the results as JSON | `harness/runner.py` |
+| FR6 | Run a 50-case suite and save every run in a database | `harness/runner.py`, `assistant/db.py` |
 | FR7 | Score correctness, groundedness, citation accuracy, refusal, language match and latency | `harness/scorers.py` |
 | FR8 | Compare two saved runs | `harness compare` |
 | FR9 | Fail CI when the gate is not met | `.github/workflows/ci.yml` |
 | FR10 | Show questions, scores, cases and comparisons in a dashboard | `dashboard/web` |
 | FR11 | Run without an API key in a deterministic offline mode | `_offline_answer` |
+| FR12 | Return schema-checked JSON from the model in version `v3` | `StructuredAnswer` in `assistant/llm.py` |
 
 ## 7. Non-functional requirements
 
@@ -92,6 +93,8 @@ A case passes only if every metric that applies to it passes.
 
 Live results were recorded on 29 Nov 2026, as stated in the README. Offline results are from a run of the current code on 30 Dec 2026.
 
+`v3` (structured output) scores 98% in offline mode, but offline mode does not use the model's structured output. It has not been measured with live Gemini yet, so `v2` stays the default.
+
 ## 10. Risks and limits
 
 | Risk | Current handling |
@@ -104,5 +107,6 @@ Live results were recorded on 29 Nov 2026, as stated in the README. Offline resu
 ## 11. Possible next steps
 
 - Add more test cases, including a held-out set not used for tuning.
+- Measure `v3` with live Gemini and make it the default if it scores at least as well as `v2`.
 - Run the live-model evaluation on a schedule.
 - Try embedding-based retrieval and compare it with TF-IDF on the same suite.

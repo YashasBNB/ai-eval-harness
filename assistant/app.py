@@ -1,6 +1,5 @@
 """FastAPI service for the AI Assistant and Evaluation Run Results."""
 
-import json
 import os
 import re
 import time
@@ -11,7 +10,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from assistant.config import get_data_dir, get_runs_dir, load_config
+from assistant.config import get_data_dir, load_config
+from assistant.db import get_latest_run, list_latest_runs
 from assistant.llm import SpendTracker, generate_answer
 from assistant.store import DocumentStore
 
@@ -132,29 +132,14 @@ def ask(req: AskRequest, request: Request) -> dict:
 
 @app.get("/runs")
 def list_runs() -> dict:
-    runs_dir = get_runs_dir()
-    if not runs_dir.exists():
-        return {"runs": []}
-    summaries = []
-    for path in sorted(runs_dir.glob("*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        summaries.append({
-            "version": data["version"],
-            "suite": data["suite"],
-            "pass_rate": data["pass_rate"],
-            "total_cases": data["total_cases"],
-            "passed_cases": data["passed_cases"],
-            "metrics": data["metrics"],
-            "timestamp": data.get("timestamp"),
-        })
-    return {"runs": summaries}
+    return {"runs": list_latest_runs()}
 
 
 @app.get("/runs/{version}")
 def get_run(version: str) -> dict:
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", version):
         raise HTTPException(status_code=400, detail="Invalid version name")
-    path = get_runs_dir() / f"{version}.json"
-    if not path.exists():
+    run = get_latest_run(version)
+    if run is None:
         raise HTTPException(status_code=404, detail=f"No run found for version '{version}'")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return run

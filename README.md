@@ -37,9 +37,9 @@ flowchart LR
   User["Browser (React + Vite)"] -->|HTTP| API["Assistant & Results API (FastAPI)"]
   API -->|TF-IDF retrieval| Docs["Public legislation (data/)"]
   API -->|OpenAI-compatible API| LLM["Google Gemini"]
-  API -->|Reads JSON| Runs["Evaluation runs (runs/)"]
+  API -->|Reads| Runs[("SQLite (runs/eval.db)")]
   Harness["Eval harness (Python CLI)"] -->|Calls /ask| API
-  Harness -->|Writes JSON| Runs
+  Harness -->|Writes| Runs
   CI["GitHub Actions"] -->|Lint, tests, secret scan, quality gate| Harness
 ```
 
